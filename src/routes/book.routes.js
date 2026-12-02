@@ -1,5 +1,5 @@
 import express from "express";
-import * as bookController from "./controller.js";
+import * as bookController from "../controller/book.controller.js";
 
 const router = express.Router();
 

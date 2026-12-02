@@ -1,6 +1,10 @@
 import "dotenv/config";
 import express from "express";
-import router from "./src/routes.js";
+
+import config from "./src/helpers/config.js";
+
+import connectToDB from "./src/database/db.js";
+import router from "./src/routes/book.routes.js";
 
 const app = express();
 
@@ -8,8 +12,17 @@ app.use(express.json());
 
 app.use("/api/books", router);
 
-const PORT = process.env.PORT || 3000;
+const PORT = config.PORT || 8000;
 
-app.listen(PORT, () => {
-  console.log(`server running on http://localhost:${PORT}`);
-});
+const start = async () => {
+  try {
+    await connectToDB();
+    app.listen({ port: PORT, host: "0.0.0.0" });
+    console.log(`server running at http://localhost:${PORT}`);
+  } catch (error) {
+    console.log(error);
+    process.exit(1);
+  }
+};
+
+start();

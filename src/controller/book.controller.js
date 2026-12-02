@@ -1,22 +1,37 @@
-let books = [
-  { id: 1, tittle: "Book 1" },
-  {
-    id: 2,
-    title: "Book 2",
-  },
-  {
-    id: 3,
-    title: "Book 3",
-  },
-];
+import Book from "../model/book.model.js";
+
+// let books = [
+//   { id: 1, tittle: "Book 1" },
+//   {
+//     id: 2,
+//     title: "Book 2",
+//   },
+//   {
+//     id: 3,
+//     title: "Book 3",
+//   },
+// ];
 
 // intro route
 
 const getBooks = async (req, res) => {
-  res.status(200).json({
-    message: "Books fetched successfully",
-    data: books,
-  });
+  try {
+    const books = await Book.find();
+    if (books?.length > 0) {
+      res.status(200).json({
+        message: "Books fetched successfully",
+        data: books,
+      });
+    } else {
+      res.status(404).json({
+        message: "Book not found",
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      message: "Internal server error",
+    });
+  }
 };
 
 const getBookById = async (req, res) => {
