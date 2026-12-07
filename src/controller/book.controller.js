@@ -1,19 +1,5 @@
 import Book from "../model/book.model.js";
 
-// let books = [
-//   { id: 1, tittle: "Book 1" },
-//   {
-//     id: 2,
-//     title: "Book 2",
-//   },
-//   {
-//     id: 3,
-//     title: "Book 3",
-//   },
-// ];
-
-// intro route
-
 const getBooks = async (req, res) => {
   try {
     const books = await Book.find();
@@ -35,61 +21,91 @@ const getBooks = async (req, res) => {
 };
 
 const getBookById = async (req, res) => {
-  const book = books.find((item) => item.id == req.params.id);
+  try {
+    const bookId = req.params.id;
+    const book = await Book.findById(bookId);
 
-  if (book) {
-    res.status(200).json({
-      message: "Book fetched successfully",
-      data: book,
-    });
-  } else {
-    res.status(404).json({
-      message: "Book not found",
+    if (!book) {
+      res.status(404).json({
+        message: "Book not found",
+      });
+    } else {
+      res.status(200).json({
+        message: "Book fetched successfully",
+        data: book,
+      });
+    }
+  } catch (error) {
+    res.status(500).json({
+      mesage: "Something went wrong, please try again",
     });
   }
 };
 
 const createBook = async (req, res) => {
-  const newBook = {
-    id: Math.floor(Math.random() * 1000),
-    title: req.body.title,
-  };
+  try {
+    const title = req.title;
+    const author = req.body.author;
+    const year = req.body.year;
 
-  books.push(newBook);
+    const book = await Book.create({
+      title: title,
+      author: author,
+      year: year,
+    });
 
-  res.status(201).json({
-    message: "Book created successfully",
-    data: newBook,
-  });
+    res.status(201).json({
+      message: "Book crated successfully",
+      data: book,
+    });
+  } catch (error) {
+    res.status(500).json({
+      mesage: "Something went wrong, please try again",
+    });
+  }
 };
 
 const updateBook = async (req, res) => {
-  const findBook = books.find((item) => item.id === Number(req.params.id));
+  try {
+    const bookId = req.params.id;
+    const title = req.body.title;
+    const year = req.body.year;
 
-  if (findBook) {
-    findBook.title = req.body.title || findBook.title;
+    const book = await Book.findByIdAndUpdate(
+      bookId,
+      {
+        title: title,
+        year: year,
+      },
+      { new: true },
+    );
 
     res.status(200).json({
-      message: "Book updated successfully",
-      data: findBook,
+      message: "Book fetched successfully",
+      data: book,
     });
-  } else {
-    res.status(404).json({
-      message: "Book not found",
+  } catch (error) {
+    res.status(500).json({
+      mesage: "Something went wrong, please try again",
     });
   }
 };
 
 const deleteBook = async (req, res) => {
-  const findBook = books.find((item) => item.id === Number(req.params.id));
+  try {
+    const bookId = req.params.id;
+    const book = await Book.findByIdAndDelete(bookId);
 
-  if (findBook) {
-    const deleteBook = books.splice(findBook, 1);
-
-    res.status(204);
-  } else {
-    res.status(404).json({
-      message: "Book not found",
+    if (!book) {
+      res.status(404).json({
+        message: "Book not found",
+      });
+    } else {
+      res.status(204);
+    }
+  } catch (error) {
+    res.status(500).json({
+      message: "Something went wrong, please try aagain",
     });
   }
 };
