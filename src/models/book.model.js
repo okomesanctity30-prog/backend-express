@@ -22,6 +22,17 @@ const BookSchema = new mongoose.Schema(
       max: [new Date().getFullYear(), "Publication year must be in this year"],
     },
 
+    cover_page: {
+      url: {
+        type: String,
+        default: "",
+      },
+      publicId: {
+        type: String,
+        default: "",
+      },
+    },
+
     //   created_at: {
     //     type: Date,
     //     default: Date.now,
