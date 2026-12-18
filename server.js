@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import cookieParser from "cookie-parser";
 
 import requestLogger from "./src/middleware/requestLogger.js";
 import config from "./src/helpers/config.js";
@@ -11,6 +12,7 @@ import userRouter from "./src/routes/user.routes.js";
 const app = express();
 
 app.use(express.json());
+app.use(cookieParser());
 
 app.use(requestLogger);
 

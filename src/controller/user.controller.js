@@ -109,4 +109,87 @@ const loginUser = async (req, res) => {
   }
 };
 
-export { registerUser, loginUser };
+const logoutuser = async (req, res) => {
+  try {
+    const token = req.cookies?.token;
+
+    if (!token) {
+      return res.status(401).json({
+        message: "Unauthorised: token not provided",
+      });
+    }
+
+    const user = req.user;
+    const findUser = await User.findById(user?.user_id);
+
+    if (!user && !findUser) {
+      return res.status(401).json({
+        message: "Unauthorised: user",
+      });
+    }
+
+    res
+      .clearCookie("token", {
+        httpOnly: true,
+        secure: config.NODE_ENV === "production",
+        path: "/",
+      })
+      .status(204)
+      .json({
+        message: "Logout successful",
+      });
+  } catch (error) {
+    console.error("Logout Error", error.message);
+    res.status(500).json({
+      message: "Something went wrong, please try again.",
+    });
+  }
+};
+
+const changePassword = async (req, res) => {
+  try {
+    const user_id = req.user?.user_id;
+    const { oldPassword, newPassword } = req.body;
+
+    if (!oldPassword && !newPassword) {
+      return res.status(400).json({
+        message: "Missing required fields",
+      });
+    }
+
+    // Find the user by ID
+    const user = await User.findById(user_id);
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // Hash the new password
+    const comparePassword = await bcrypt.compare(oldPassword, user.password);
+
+    if (!comparePassword) {
+      return res.status(400).json({
+        message: "Invalid old password",
+      });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const newHashedPassword = await bcrypt.hash(newPassword, salt);
+
+    // Update the user's password
+    user.password = newHashedPassword;
+    await user.save();
+
+    res.status(200).json({
+      message: "Password updated successfully",
+    });
+  } catch (error) {
+    console.error("Change Password Error", error.message);
+    res.status(500).json({
+      message: "Something went wrong, please try again.",
+    });
+  }
+};
+
+export { registerUser, loginUser, logoutuser, changePassword };
